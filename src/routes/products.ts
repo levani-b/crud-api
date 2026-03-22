@@ -6,7 +6,7 @@ import { validate as isUuid } from "uuid";
 export default async function productRoutes(server: FastifyInstance) {
   // GET /api/products
   server.get("/", async (_request, reply) => {
-    const products = db.getAll();
+    const products = await db.getAll();
     return reply.status(200).send(products);
   });
 
@@ -22,7 +22,7 @@ export default async function productRoutes(server: FastifyInstance) {
           .send({ error: "Invalid product ID, must be a UUID" });
       }
 
-      const product = db.getByID(productId);
+      const product = await db.getById(productId);
       if (!product) {
         return reply.status(404).send({ error: "Product not found" });
       }
@@ -34,12 +34,11 @@ export default async function productRoutes(server: FastifyInstance) {
   // POST /api/products
   server.post("/", async (request, reply) => {
     const parsed = productBodySchema.safeParse(request.body);
-
     if (!parsed.success) {
       return reply.status(400).send({ error: parsed.error.issues[0].message });
     }
 
-    const product = db.create(parsed.data);
+    const product = await db.create(parsed.data);
     return reply.status(201).send(product);
   });
 
@@ -62,7 +61,7 @@ export default async function productRoutes(server: FastifyInstance) {
           .send({ error: parsed.error.issues[0].message });
       }
 
-      const product = db.update(productId, parsed.data);
+      const product = await db.update(productId, parsed.data);
       if (!product) {
         return reply.status(404).send({ error: "Product not found" });
       }
@@ -83,7 +82,7 @@ export default async function productRoutes(server: FastifyInstance) {
           .send({ error: "Invalid product ID, must be a UUID" });
       }
 
-      const deleted = db.remove(productId);
+      const deleted = await db.remove(productId);
       if (!deleted) {
         return reply.status(404).send({ error: "Product not found" });
       }
